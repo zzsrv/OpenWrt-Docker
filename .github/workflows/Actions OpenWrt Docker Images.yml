@@ -28,7 +28,6 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       TARGETS: ${{ steps.find-targets.outputs.TARGETS }}
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -38,30 +37,26 @@ jobs:
         env:
           INPUT_TARGET: ${{ github.event.inputs.INPUT_TARGET }}
         run: |
+          sudo apt install -y jq
           if [ "$INPUT_TARGET" = "all" ] || [ "$INPUT_TARGET" = "" ]; then
-            export TARGETS="$(cat config/platform.config)"
+            RAW_TARGETS="$(cat config/platform.config)"
           else
-            export TARGETS="$INPUT_TARGET"
+            RAW_TARGETS="$INPUT_TARGET"
           fi
-          # 改用双引号，规避 fromJSON 解析报错
-          JSON='{"config": ["default"], "targets":['
-          FIRST=1
-          for TARGET in $TARGETS; do
-          [[ $FIRST -ne 1 ]] && JSON="$JSON"','
-          JSON="$JSON"'"\"${TARGET}\""'
-          FIRST=0
-          done
-          JSON="$JSON"']}'
-          echo "$JSON"
-          echo "TARGETS=$JSON" >> $GITHUB_OUTPUT
+          # 转为 jq 数组，保证标准 JSON
+          JSON_TARGETS=$(echo "$RAW_TARGETS" | tr ' ' '\n' | jq -R . | jq -s .)
+          RESULT=$(jq -n --argjson t "$JSON_TARGETS" '{"config":["default"],"targets":$t}')
+          echo "$RESULT"
+          echo "TARGETS=$RESULT" >> "$GITHUB_OUTPUT"
 
   Docker-Images:
     name: ${{ matrix.TARGETS }}
     needs: [Config]
+    if: ${{ fromJSON(needs.Config.outputs.TARGETS).targets | length > 0 }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      matrix: ${{fromJson(needs.Config.outputs.TARGETS)}}
+      matrix: ${{ fromJSON(needs.Config.outputs.TARGETS) }}
 
     steps:
       - name: Checkout
@@ -73,7 +68,7 @@ jobs:
         run: |
           sudo -E apt-get -qq update
           sudo -E apt-get -qq install build-essential libncurses5-dev libncursesw5-dev \
-            zlib1g-dev gawk git gettext libssl-dev xsltproc rsync wget unzip python3 qemu-utils genisoimage zstd
+            zlib1g-dev gawk git gettext libssl-dev xsltproc rsync wget unzip python3 qemu-utils genisoimage zstd jq
 
       - name: Docker Setup QEMU
         uses: docker/setup-qemu-action@v3
@@ -142,7 +137,8 @@ jobs:
           file: Dockerfile
           context: .
           push: true
-          attestations: []
+          provenance: false
+          sbom: false
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/openwrt:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/openwrt:${{ env.DEVICE_PLATFORM }}
