@@ -43,7 +43,6 @@ jobs:
           else
             RAW_TARGETS="$INPUT_TARGET"
           fi
-          # 转为 jq 数组，保证标准 JSON
           JSON_TARGETS=$(echo "$RAW_TARGETS" | tr ' ' '\n' | jq -R . | jq -s .)
           RESULT=$(jq -n --argjson t "$JSON_TARGETS" '{"config":["default"],"targets":$t}')
           echo "$RESULT"
@@ -52,7 +51,7 @@ jobs:
   Docker-Images:
     name: ${{ matrix.TARGETS }}
     needs: [Config]
-    if: ${{ fromJSON(needs.Config.outputs.TARGETS).targets | length > 0 }}
+    if: ${{ (fromJSON(needs.Config.outputs.TARGETS).targets | length) > 0 }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
