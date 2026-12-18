@@ -66,7 +66,7 @@ jobs:
         run: |
           sudo -E apt-get -qq update
           sudo -E apt-get -qq install build-essential libncurses5-dev libncursesw5-dev \
-            zlib1g-dev gawk git gettext libssl-dev xsltproc rsync wget unzip python3 qemu-utils genisoimage zstd jq
+            zlib1g-dev gawk git gettext libssl-dev xsltproc rsync wget unzip python3 qemu-utils zstd jq
 
       - name: Docker Setup QEMU
         uses: docker/setup-qemu-action@v3
@@ -103,29 +103,29 @@ jobs:
 
       - name: Download Image Builder
         run: |
-          wget -q $PREFIX_URL/$DEVICE_TARGET/$DEVICE_SUBTARGET/immortalwrt-imagebuilder-$DEVICE_VERSION-$DEVICE_TARGET-$DEVICE_SUBTARGET.Linux-x86_64.tar.zst
+          wget -q "${PREFIX_URL}${DEVICE_TARGET}/${DEVICE_SUBTARGET}/immortalwrt-imagebuilder-${DEVICE_VERSION}-${DEVICE_TARGET}-${DEVICE_SUBTARGET}.Linux-x86_64.tar.zst"
 
       - name: Set Image Builder
         run: |
           tar -I zstd -xvf *.tar.zst
-          cd immortalwrt-imagebuilder-$DEVICE_VERSION-$DEVICE_TARGET-$DEVICE_SUBTARGET.Linux-x86_64
+          cd immortalwrt-imagebuilder-${DEVICE_VERSION}-${DEVICE_TARGET}-${DEVICE_SUBTARGET}.Linux-x86_64
           cp -rf $GITHUB_WORKSPACE/files .
           chmod +x files/etc/rc.local
 
       - name: Build RootFS (amd64)
         if: env.DOCKER_EXTERA_TAG == 'amd64'
         run: |
-          cd immortalwrt-imagebuilder-$DEVICE_VERSION-$DEVICE_TARGET-$DEVICE_SUBTARGET.Linux-x86_64
+          cd immortalwrt-imagebuilder-${DEVICE_VERSION}-${DEVICE_TARGET}-${DEVICE_SUBTARGET}.Linux-x86_64
           chmod +x $GITHUB_WORKSPACE/scripts/*
           $GITHUB_WORKSPACE/scripts/preset-terminal-tools.sh
           export CONFIG_PACKAGES=$(cat $GITHUB_WORKSPACE/config/packages.config | tr -s "\n" " ")
           make image PACKAGES="$CONFIG_PACKAGES" FILES="files"
-          cp -rf bin/targets/$DEVICE_TARGET/$DEVICE_SUBTARGET/*rootfs.tar.gz $GITHUB_WORKSPACE
+          cp -rf bin/targets/${DEVICE_TARGET}/${DEVICE_SUBTARGET}/*rootfs.tar.gz $GITHUB_WORKSPACE
 
       - name: Delete Image Builder
         run: |
           cd $GITHUB_WORKSPACE
-          rm -rf openwrt-imagebuilder*
+          rm -rf immortalwrt-imagebuilder*
 
       - name: Build & Push Image (amd64)
         if: env.DOCKER_EXTERA_TAG == 'amd64'
@@ -149,9 +149,3 @@ jobs:
         run: |
           docker pull ${{ secrets.DOCKERHUB_USERNAME }}/openwrt:latest
           docker save -o openwrt.tar ${{ secrets.DOCKERHUB_USERNAME }}/openwrt:latest
-
-      # - name: Upload Image
-      #   uses: actions/upload-artifact@v4
-      #   with:
-      #     name: openwrt.tar
-      #     path: openwrt.tar
