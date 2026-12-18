@@ -43,15 +43,16 @@ jobs:
           else
             export TARGETS="$INPUT_TARGET"
           fi
+          # 改用双引号，规避 fromJSON 解析报错
           JSON='{"config": ["default"], "targets":['
           FIRST=1
           for TARGET in $TARGETS; do
           [[ $FIRST -ne 1 ]] && JSON="$JSON"','
-          JSON="$JSON"'"'"${TARGET}"'"'
+          JSON="$JSON"'"\"${TARGET}\""'
           FIRST=0
           done
           JSON="$JSON"']}'
-          echo $JSON
+          echo "$JSON"
           echo "TARGETS=$JSON" >> $GITHUB_OUTPUT
 
   Docker-Images:
@@ -142,7 +143,6 @@ jobs:
           context: .
           push: true
           attestations: []
-          outputs: type=docker
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/openwrt:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/openwrt:${{ env.DEVICE_PLATFORM }}
