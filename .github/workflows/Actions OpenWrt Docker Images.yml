@@ -1,11 +1,6 @@
 #=================================================
-# https://github.com/P3TERX/Actions-OpenWrt
-# Description: Build OpenWrt using GitHub Actions
-# Lisence: MIT
-# Author: P3TERX
-# Blog: https://p3terx.com
+# ImmortalWrt Docker Build Workflow
 #=================================================
-
 name: Actions OpenWrt Docker Images
 
 env:
@@ -66,7 +61,7 @@ jobs:
         run: |
           sudo -E apt-get -qq update
           sudo -E apt-get -qq install build-essential libncurses5-dev libncursesw5-dev \
-            zlib1g-dev gawk git gettext libssl-dev xsltproc rsync wget unzip python3 qemu-utils zstd jq
+            zlib1g-dev gawk git gettext libssl-dev xsltproc rsync wget unzip python3 qemu-utils zstd jq xorriso
 
       - name: Docker Setup QEMU
         uses: docker/setup-qemu-action@v3
