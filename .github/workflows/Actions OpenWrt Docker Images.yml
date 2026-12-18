@@ -45,8 +45,8 @@ jobs:
           fi
           JSON_TARGETS=$(echo "$RAW_TARGETS" | tr ' ' '\n' | jq -R . | jq -s .)
           RESULT=$(jq -n --argjson t "$JSON_TARGETS" '{"config":["default"],"targets":$t}')
-          echo "$RESULT"
-          echo "TARGETS=$RESULT" >> "$GITHUB_OUTPUT"
+          RESULT_ONE=$(echo "$RESULT" | jq -c .)
+          echo "TARGETS=$RESULT_ONE" >> "$GITHUB_OUTPUT"
 
   Docker-Images:
     name: ${{ matrix.TARGETS }}
