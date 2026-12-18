@@ -51,7 +51,6 @@ jobs:
   Docker-Images:
     name: ${{ matrix.TARGETS }}
     needs: [Config]
-    if: ${{ (fromJSON(needs.Config.outputs.TARGETS).targets | length) > 0 }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
