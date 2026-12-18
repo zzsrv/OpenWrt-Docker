@@ -9,8 +9,8 @@
 name: Actions OpenWrt Docker Images
 
 env:
-  PREFIX_URL: https://downloads.immortalwrt.org/releases/24.10-SNAPSHOT/targets/
-  DEVICE_VERSION: 24.10-SNAPSHOT
+  PREFIX_URL: https://downloads.immortalwrt.org/releases/25.12-SNAPSHOT/targets/
+  DEVICE_VERSION: 25.12-SNAPSHOT
 
 on:
   workflow_dispatch:
